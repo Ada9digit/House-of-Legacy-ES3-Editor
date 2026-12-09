@@ -43,6 +43,7 @@ Do not treat the editor as a substitute for a backup. The game may reject malfor
 ## Known limitations
 
 - Encrypted or compressed `GameData.es3` files are not supported; the input must contain parseable JSON.
+- Files larger than 50 MiB and JSON documents without recognizable House of Legacy save keys are rejected.
 - Adding new spouses is disabled because it previously caused missing family links, broken portraits, and ID-randomizer issues.
 - Horse owner IDs are not validated. Use an existing member ID, such as `M0`.
 - Pregnancy and fertility issues must be edited manually; auto-max does not modify these fields.
