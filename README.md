@@ -29,7 +29,7 @@ The auto-max operations intentionally leave events, duties, pregnancy, and ferti
 5. Select **Save Archive** to download the modified file.
 6. Test the edited file in the game while keeping your original backup.
 
-No account, server, npm, or build step is required to use the hosted editor.
+No account, local server, npm, or build step is required to use the hosted editor.
 
 ## Privacy and save-file handling
 
