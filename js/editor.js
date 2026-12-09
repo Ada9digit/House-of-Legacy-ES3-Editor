@@ -77,10 +77,11 @@ function doSave() {
   let out = JSON.stringify(S, null, fmt.indent);
   if (fmt.crlf) out = out.replace(/\n/g, "\r\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([(fmt.bom ? "\uFEFF" : "") + out], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([(fmt.bom ? "\uFEFF" : "") + out], { type: "application/json" }));
+  a.href = url;
   a.download = fileName;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus("Saved.");
 }
 
@@ -89,6 +90,9 @@ function loadText(txt, name) {
     const bom = txt.charCodeAt(0) === 0xfeff;
     const body = bom ? txt.slice(1) : txt;
     const data = JSON.parse(body);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("Save root must be a JSON object.");
+    }
     const m = body.match(/^\s*[{[]\r?\n([ \t]+)/);
     fmt = { indent: m ? m[1] : 0, crlf: body.includes("\r\n"), bom };
     S = data;
@@ -134,6 +138,21 @@ document.addEventListener("change", (e) => {
 $("fileInput").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  file.text().then((txt) => loadText(txt, file.name));
-  e.target.value = "";
+
+  const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+  if (extension !== ".es3" && extension !== ".json") {
+    setStatus("Choose a .es3 or .json save file.", false);
+    e.target.value = "";
+    return;
+  }
+  if (file.size > 50 * 1024 * 1024) {
+    setStatus("File too large (maximum 50 MiB).", false);
+    e.target.value = "";
+    return;
+  }
+
+  file.text()
+    .then((txt) => loadText(txt, file.name))
+    .catch((err) => setStatus("Unable to read save file: " + err.message, false))
+    .finally(() => { e.target.value = ""; });
 });
