@@ -1,109 +1,98 @@
-# House of Legacy ES3 Save File Editor
-- [Click Here!](https://house-of-legacy-es3.vercel.app/)
-- A standalone HTML/JavaScript editor for **GameData.es3** save files of *House of Legacy*.
-- No server required, works entirely in your browser.
-- Includes the refactor and save‑format fixes from [DanangSeptiadi's fork](https://github.com/DanangSeptiadi/House-of-Legacy-ES3-Editor) (see [Credits](#-credits--contributors)).
+# House of Legacy Save Editor
 
-## The References
-- [Save Editing Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3482191362)
-- [Item ID](https://steamcommunity.com/sharedfiles/filedetails/?id=3528502862)
-- [Using the Save Editing tool](https://steamcommunity.com/sharedfiles/filedetails/?id=3494698130)
+A free, browser-based **House of Legacy save editor** for editing the game's `GameData.es3` file. Manage family data, members, spouses, retainers, inventory, and horses, then export the edited save directly from your browser.
 
+**[Open the editor](https://house-of-legacy-es3.vercel.app/)** · [Save editing guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3482191362) · [Item ID reference](https://steamcommunity.com/sharedfiles/filedetails/?id=3528502862)
 
-## ✨ Features
+> The editor works with JSON-formatted `GameData.es3` files. It does not decrypt or decompress encrypted/compressed saves. Always keep an untouched backup of your original save.
 
-| Feature | Status |
-|---------|--------|
-| Edit gold, ingots, family data | ✅ Yes |
-| Edit member stats (age, lit, mar, etc.) | ✅ Yes |
-| Edit spouse stats (safe fields only) | ✅ Yes |
-| Edit retainer stats | ✅ Yes |
-| Edit inventory (add/delete items) | ✅ Yes |
-| Edit horses | ✅ Yes |
-| Auto‑max members, spouses, retainers, horses | ✅ Yes (safe fields only) |
-| Add new retainers | ✅ Yes |
-| Add new spouses | ❌ Removed (caused missing family links, broken portraits, and ID randomizer issues) |
-| Validate horse owner IDs | ❌ No |
-| Fix existing pregnancy/fertility issues | ❌ No (must edit manually) |
-| Real‑time validation | ❌ No |
-| Server storage / sharing | ❌ No (static local file only) |
+## Features
 
-## 🚀 How to Use
+| Area | What you can do |
+| --- | --- |
+| Game data | Edit gold, ingots, family name, level, reputation, and in-game date |
+| Members | Edit member attributes, skills, talent, education, and other supported fields |
+| Spouses | Edit supported spouse attributes and relationship data |
+| Retainers | Edit retainer attributes and add a retainer |
+| Inventory | Edit item IDs and quantities; merge item IDs 0–285 into the existing inventory |
+| Horses | Edit horse attributes and owner ID |
+| Auto-max | Apply the editor's predefined safe-stat values to supported member, spouse, retainer, and horse fields |
 
-1. Download the HTML file (or host it on GitHub Pages / Netlify).
-2. Open it in any modern browser.
-3. Click **📂 Open GameData.es3** and select your save file.
-4. Edit any field – changes are applied live to the in‑memory data.
-5. Click **💾 Save Archive** to download the modified `GameData.es3`.
-6. Replace your original save file (make a backup first!).
+The auto-max operations intentionally leave events, duties, pregnancy, and fertility fields untouched.
 
-## ⚠️ Important Notes
+## Quick start
 
-- **All numeric values are stored as strings** inside the JSON (except `Time_now` which remains integers – game expects that).
-- **Auto‑max never touches** pregnancy, fertility, events, or duties – only safe stats.
-- **Adding new spouses is disabled** because it caused missing family connections and broken portraits.
-- **Item IDs 0–285 are added as‑is** (many IDs have no actual item; the game usually ignores them safely).
-- **Horse owner IDs are not validated** – make sure you enter a valid member ID (e.g., `M0`).
+1. Back up your original `GameData.es3` file.
+2. Open the [House of Legacy Save Editor](https://house-of-legacy-es3.vercel.app/).
+3. Select **Open GameData.es3** and choose your save file.
+4. Edit the fields you need. Changes are applied to the in-memory save data.
+5. Select **Save Archive** to download the modified file.
+6. Test the edited file in the game while keeping your original backup.
 
-## 🛠️ Technical Details
+No account, server, npm, or build step is required to use the hosted editor.
 
-- Written in plain HTML/CSS/JS – no build step.
-- Uses the ES3 JSON format exactly as the game exports it.
-- All changes are client‑side; no data is sent to any server.
+## Privacy and save-file handling
 
-### Pipe‑format handling (f4 / nl)
+- The editor reads the selected file in your browser.
+- Save parsing, editing, and export are performed client-side.
+- The application does not upload save contents to a project server.
+- The downloaded file uses the same filename as the selected save.
 
-Pipe fields are edited **by index in place** (`setPipe`), so every unknown or trailing field (e.g. the trailing `null`) is preserved exactly as the game wrote it. Layouts are verified against game version 0.9.03:
+Do not treat the editor as a substitute for a backup. The game may reject malformed or semantically invalid data.
+
+## Known limitations
+
+- Encrypted or compressed `GameData.es3` files are not supported; the input must contain parseable JSON.
+- Adding new spouses is disabled because it previously caused missing family links, broken portraits, and ID-randomizer issues.
+- Horse owner IDs are not validated. Use an existing member ID, such as `M0`.
+- Pregnancy and fertility issues must be edited manually; auto-max does not modify these fields.
+- There is no real-time validation of every game-specific relationship or field.
+- Item IDs 0–285 are added as-is. Some IDs may not represent usable items in the current game version.
+
+## Save-format notes
+
+The editor preserves unknown and trailing pipe-delimited values when updating known fields. The current field layouts are documented against game version **0.9.03**.
 
 | Entity | Field | Pipe layout |
-|--------|-------|-------------|
-| **Member** `f4` | 10 fields | `name\|gen\|talentType\|talentVal\|gender\|lifespan\|skillType\|luck\|unk\|hobby` |
-| **Spouse** `f4` | 12 fields | same as member up to `unk`, then `partnerId` at 9, `hobby` at 10, trailing `null` |
-| **Retainer** `nl` | 10–11 fields | same as member; trailing value untouched |
+| --- | --- | --- |
+| Member `f4` | 10 fields | `name|gen|talentType|talentVal|gender|lifespan|skillType|luck|unk|hobby` |
+| Spouse `f4` | 12 fields | Member fields plus `partnerId` at index 9, `hobby` at index 10, and the trailing value |
+| Retainer `nl` | 10–11 fields | Member layout; trailing values are preserved |
 
-### Infertility Flag
+The spouse infertility flag is stored at spouse index `[24]`; the value `999` marks the spouse as infertile.
 
-Spouse index `[24]` (`infertileFlag`) controls infertility — `999` marks the spouse as infertile.
+## References
 
-### Refactor / fixes over the original
+- [Save Editing Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3482191362)
+- [Item ID Reference](https://steamcommunity.com/sharedfiles/filedetails/?id=3528502862)
+- [How to Use the Save Editing Tool](https://steamcommunity.com/sharedfiles/filedetails/?id=3494698130)
 
-- Table columns, field indexes and ranges are declared once in `js/config.js`; one generic `renderTable` replaces five near‑identical render functions.
-- Game Data inputs write live to the save (no flush step).
-- Edited values are re‑displayed after clamping.
-- Fixed: `renderTable` emitted `</td>` instead of `</tr>`.
-- Fixed: names containing `"` or `'` broke the input attribute (`esc` now escapes quotes).
-- Fixed: Portrait edits were silently ignored; ID / Partner are now read‑only.
-- Fixed: generated IDs could be negative (`|0` on a 1e17 number) and are now checked for uniqueness.
-- Fixed: "Add ALL Items" wiped existing inventory; it now merges and keeps the original `__type`.
-- Fixed: select boxes showed the first option for values outside the known range; the real value is now shown.
-- Save keeps the original file's indentation, line endings and BOM.
-- Buttons use `data-a` delegation instead of inline `onclick`.
+## Development
 
-## 📁 File Structure
+This project uses plain HTML, CSS, and JavaScript. There is no package manager or build step.
 
-The editor expects a `GameData.es3` file containing a JSON object with the following top‑level keys:
-- `CGNum` – gold & ingots
-- `FamilyData` – clan info
-- `Time_now` – year/month/day
-- `Member_now` – player clan members
-- `Member_qu` – spouses/concubines
-- `MenKe_Now` – retainers
-- `Prop_have` – inventory
-- `Horse_Have` – horses
+Main files:
 
-(Other keys are preserved but not edited.)
+```text
+index.html
+style.css
+js/
+  config.js
+  utils.js
+  rendering.js
+  editor.js
+```
 
-## 🤝 Credits & Contributors
+- `js/config.js` contains field indexes, ranges, table definitions, and item references.
+- `js/utils.js` handles field access, pipe-format updates, and save state.
+- `js/rendering.js` builds the editor tables and tabs.
+- `js/editor.js` handles file loading, editing actions, and export.
 
-| Who | Contribution |
-|-----|--------------|
-| [Ada9digit](https://github.com/Ada9digit/House-of-Legacy-ES3-Editor) | Original author and maintainer of this editor |
-| [DanangSeptiadi](https://github.com/DanangSeptiadi/House-of-Legacy-ES3-Editor) | Fork: split into `index.html` / `style.css` / `js/*`, spouse 12‑field pipe layout (`partnerId` / `hobby`), retainer `nl` handling, infertility flag at index 24, Item Reference |
+## Credits
 
-## 📄 License
+- [Ada9digit](https://github.com/Ada9digit/House-of-Legacy-ES3-Editor) — repository maintainer and editor changes.
+- [DanangSeptiadi](https://github.com/DanangSeptiadi/House-of-Legacy-ES3-Editor) — credited fork and refactor, including the split source files, spouse pipe layout, retainer handling, infertility flag reference, and item reference.
 
-Free to use, modify, and share. No warranty – always backup your saves!
+## License
 
----
-
-*Vibe‑coded with ❤️ for the House of Legacy community.*
+[GNU Affero General Public License v3.0](LICENSE). The software is provided without warranty. Back up your save files before editing.
