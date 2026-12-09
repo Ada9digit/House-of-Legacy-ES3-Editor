@@ -93,6 +93,10 @@ function loadText(txt, name) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("Save root must be a JSON object.");
     }
+    const saveKeys = ["Member_now", "CGNum", "GC_Num", "MenKe_Now", "MenKe_now", "Member_qu"];
+    if (!saveKeys.some((key) => Object.prototype.hasOwnProperty.call(data, key))) {
+      throw new Error("No recognizable House of Legacy save keys found.");
+    }
     const m = body.match(/^\s*[{[]\r?\n([ \t]+)/);
     fmt = { indent: m ? m[1] : 0, crlf: body.includes("\r\n"), bom };
     S = data;
