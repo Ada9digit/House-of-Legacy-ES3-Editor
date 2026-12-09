@@ -1,6 +1,6 @@
 const cell = (val, t, i, f, kind = "t", label = f) => {
   const attrs = `class="ii" data-t="${t}" data-i="${i}" data-f="${f}" aria-label="${esc(label)} row ${i + 1}"`;
-  if (kind === "n") return `<td><input ${attrs} type="number"></td>`.replace("type=\"number\">", `type="number" value="${esc(val)}">`);
+  if (kind === "n") return `<td><input ${attrs} type="number" value="${esc(val)}"></td>`;
   if (kind === "t") return `<td><input ${attrs} type="text" value="${esc(val)}"></td>`;
   if (kind === "r") return `<td><input ${attrs} type="text" value="${esc(val)}" readonly></td>`;
   const opts = OPT[kind];
