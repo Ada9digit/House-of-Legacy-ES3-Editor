@@ -2,26 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <meta name="google-site-verification" content="4WbeWQVFwSV-y6hO__zWrgfIJmqcKv_gwLFReMgTmTs" />
-    <title>House of Legacy · Save Editor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Edit House of Legacy GameData.es3 save files in your browser. Manage family data, members, spouses, retainers, inventory, and horses without uploading your save."
+    />
+    <meta
+      name="keywords"
+      content="House of Legacy, save editor, GameData.es3, ES3 save editor, game save editor, browser save editor"
+    />
+    <meta name="theme-color" content="#0f1a1f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="House of Legacy Save Editor" />
+    <meta
+      property="og:description"
+      content="A client-side editor for House of Legacy GameData.es3 save files."
+    />
+    <meta property="og:url" content="https://house-of-legacy-es3.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+    <title>House of Legacy Save Editor | GameData.es3</title>
+    <link rel="canonical" href="https://house-of-legacy-es3.vercel.app/" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="wrap">
-      <h1>🏮 House of Legacy · Save Editor</h1>
-      <div class="sub">Auto‑max only touches safe stats. No events, duties, pregnancy or fertility are modified.</div>
+    <main class="wrap">
+      <h1>House of Legacy Save Editor</h1>
+      <p class="sub">
+        Edit GameData.es3 in your browser. Auto-max changes only the editor's
+        predefined safe stats; events, duties, pregnancy, and fertility are not modified.
+      </p>
       <div class="toolbar">
         <input type="file" id="fileInput" accept=".es3,.json" hidden />
-        <button data-a="open">📂 Open GameData.es3</button>
-        <button class="btn-primary" data-a="save">💾 Save Archive</button>
-        <button class="btn-danger" data-a="reset">⟳ Reset</button>
-        <span class="badge" id="status">No save loaded</span>
+        <button type="button" data-a="open">Open GameData.es3</button>
+        <button type="button" class="btn-primary" data-a="save">Save Archive</button>
+        <button type="button" class="btn-danger" data-a="reset">Reset</button>
+        <span class="badge" id="status" role="status" aria-live="polite" aria-atomic="true">No save loaded</span>
       </div>
-      <div class="tabs" id="tabs"></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Save data sections"></div>
       <div id="panels"></div>
-      <footer>Items 0‑285. Auto‑max spouse = age 21, stats 100, relation 100, luck 100, talentVal 100.</footer>
-    </div>
+      <footer>
+        Item IDs 0–285. Back up your original save before replacing it with an edited file.
+      </footer>
+    </main>
+    <noscript>This save editor requires JavaScript. Enable JavaScript and reload the page.</noscript>
     <script src="js/config.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/rendering.js"></script>
