@@ -50,44 +50,11 @@ Do not treat the editor as a substitute for a backup. The game may reject malfor
 - There is no real-time validation of every game-specific relationship or field.
 - Item IDs 0–285 are added as-is. Some IDs may not represent usable items in the current game version.
 
-## Save-format notes
-
-The editor preserves unknown and trailing pipe-delimited values when updating known fields. The current field layouts are documented against game version **0.9.03**.
-
-| Entity | Field | Pipe layout |
-| --- | --- | --- |
-| Member `f4` | 10 fields | `name|gen|talentType|talentVal|gender|lifespan|skillType|luck|unk|hobby` |
-| Spouse `f4` | 12 fields | Member fields plus `partnerId` at index 9, `hobby` at index 10, and the trailing value |
-| Retainer `nl` | 10–11 fields | Member layout; trailing values are preserved |
-
-The spouse infertility flag is stored at spouse index `[24]`; the value `999` marks the spouse as infertile.
-
 ## References
 
 - [Save Editing Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3482191362)
 - [Item ID Reference](https://steamcommunity.com/sharedfiles/filedetails/?id=3528502862)
 - [How to Use the Save Editing Tool](https://steamcommunity.com/sharedfiles/filedetails/?id=3494698130)
-
-## Development
-
-This project uses plain HTML, CSS, and JavaScript. There is no package manager or build step.
-
-Main files:
-
-```text
-index.html
-style.css
-js/
-  config.js
-  utils.js
-  rendering.js
-  editor.js
-```
-
-- `js/config.js` contains field indexes, ranges, table definitions, and item references.
-- `js/utils.js` handles field access, pipe-format updates, and save state.
-- `js/rendering.js` builds the editor tables and tabs.
-- `js/editor.js` handles file loading, editing actions, and export.
 
 ## Credits
 
