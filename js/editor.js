@@ -73,6 +73,12 @@ function deleteRow({ t, i }) {
   renderTable(t);
 }
 
+let dirty = false;
+const markDirty = () => { dirty = true; };
+window.addEventListener("beforeunload", (ev) => {
+  if (dirty) { ev.preventDefault(); ev.returnValue = ""; }
+});
+
 function doSave() {
   let out = JSON.stringify(S, null, fmt.indent);
   if (fmt.crlf) out = out.replace(/\n/g, "\r\n");
@@ -82,6 +88,7 @@ function doSave() {
   a.download = fileName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dirty = false;
   setStatus("Saved.");
 }
 
@@ -103,6 +110,7 @@ function loadText(txt, name) {
     fileName = name;
     normalizeData();
     renderAll();
+    dirty = false;
     setStatus(`Loaded: ${name}`);
   } catch (err) {
     setStatus("Invalid JSON (encrypted/compressed ES3 not supported): " + err.message, false);
@@ -111,7 +119,7 @@ function loadText(txt, name) {
 
 const ACTIONS = {
   open: () => $("fileInput").click(),
-  reset: () => location.reload(),
+  reset: () => { dirty = false; location.reload(); },
   save: doSave,
   maxGame: autoMaxGame,
   max: (d) => autoMax(d.arg),
@@ -126,11 +134,13 @@ document.addEventListener("click", (e) => {
   const a = b.dataset.a;
   if (!S && !NO_SAVE_OK.has(a)) return setStatus("No save loaded", false);
   ACTIONS[a]?.(b.dataset);
+  if (a !== "open" && a !== "reset" && a !== "save") markDirty();
 });
 
 document.addEventListener("change", (e) => {
   const { t, i, f } = e.target.dataset;
   if (!t || !f || !S) return;
+  markDirty();
   if (t === "game") {
     e.target.value = gameSet(f, e.target.value);
     return;
@@ -139,24 +149,47 @@ document.addEventListener("change", (e) => {
   if (row) e.target.value = setField(t, row, f, e.target.value);
 });
 
-$("fileInput").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+function openFile(file, input) {
+  const done = () => { if (input) input.value = ""; };
+  if (!file) return done();
+  const dot = file.name.lastIndexOf(".");
+  const extension = dot < 0 ? "" : file.name.slice(dot).toLowerCase();
   if (extension !== ".es3" && extension !== ".json") {
     setStatus("Choose a .es3 or .json save file.", false);
-    e.target.value = "";
-    return;
+    return done();
   }
   if (file.size > 50 * 1024 * 1024) {
     setStatus("File too large (maximum 50 MiB).", false);
-    e.target.value = "";
-    return;
+    return done();
   }
-
+  if (dirty && !confirm("Discard unsaved changes and open this file?")) return done();
   file.text()
     .then((txt) => loadText(txt, file.name))
     .catch((err) => setStatus("Unable to read save file: " + err.message, false))
-    .finally(() => { e.target.value = ""; });
+    .finally(done);
+}
+
+$("fileInput").addEventListener("change", (e) => openFile(e.target.files[0], e.target));
+
+// Drag and drop a save file anywhere on the page.
+const veil = $("dropveil");
+let dragDepth = 0;
+const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+document.addEventListener("dragenter", (e) => { if (hasFiles(e)) { dragDepth++; veil.classList.add("on"); } });
+document.addEventListener("dragleave", (e) => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; veil.classList.remove("on"); } });
+document.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  veil.classList.remove("on");
+  openFile(e.dataTransfer.files[0], null);
+});
+
+// Ctrl/Cmd+S saves the edited file instead of the browser's "save page".
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    if (S) doSave(); else setStatus("No save loaded", false);
+  }
 });

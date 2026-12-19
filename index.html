@@ -13,6 +13,8 @@
     />
     <meta name="google-site-verification" content="4WbeWQVFwSV-y6hO__zWrgfIJmqcKv_gwLFReMgTmTs" />
     <meta name="theme-color" content="#0f1a1f" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1a1f'/%3E%3Cpath d='M12 32 32 14l20 18v18H38V38H26v12H12z' fill='%23c7a25b'/%3E%3C/svg%3E" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="House of Legacy Save Editor" />
     <meta
@@ -26,6 +28,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div class="dropveil" id="dropveil" aria-hidden="true">Drop GameData.es3 to open</div>
     <main class="wrap">
       <h1>House of Legacy Save Editor</h1>
       <p class="sub">
@@ -37,6 +40,7 @@
         <button type="button" data-a="open">Open GameData.es3</button>
         <button type="button" class="btn-primary" data-a="save">Save Archive</button>
         <button type="button" class="btn-danger" data-a="reset">Reset</button>
+        <span class="hint">Drag a save file here, or press Ctrl+S to save.</span>
         <span class="badge" id="status" role="status" aria-live="polite" aria-atomic="true">No save loaded</span>
       </div>
       <div class="tabs" id="tabs" role="tablist" aria-label="Save data sections"></div>
@@ -46,9 +50,9 @@
       </footer>
     </main>
     <noscript>This save editor requires JavaScript. Enable JavaScript and reload the page.</noscript>
-    <script src="js/config.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/rendering.js"></script>
-    <script src="js/editor.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/utils.js"></script>
+    <script defer src="js/rendering.js"></script>
+    <script defer src="js/editor.js"></script>
   </body>
 </html>
